@@ -1,0 +1,50 @@
+{
+  "entity": {
+    "sensor": {
+      "picnic": {
+        "default": "mdi:island"
+      },
+      "laundry": {
+        "default": "mdi:tumble-dryer"
+      },
+      "car_wash": {
+        "default": "mdi:car-wash"
+      },
+      "fire": {
+        "default": "mdi:fire"
+      },
+      "fitness": {
+        "default": "mdi:weight-lifter"
+      },
+      "pollution": {
+        "default": "mdi:blur"
+      },
+      "spoilage": {
+        "default": "mdi:virus"
+      },
+      "uv": {
+        "default": "mdi:weather-sunny-alert"
+      },
+      "cooling": {
+        "default": "mdi:air-filter"
+      },
+      "heating": {
+        "default": "mdi:hot-tub"
+      },
+      "discomfort": {
+        "default": "mdi:emoticon-confused-outline"
+      },
+      "flu": {
+        "default": "mdi:emoticon-sick-outline"
+      },
+      "last_update": {
+        "default": "mdi:clock-check-outline"
+      }
+    },
+    "button": {
+      "refresh": {
+        "default": "mdi:refresh"
+      }
+    }
+  }
+}

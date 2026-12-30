@@ -4,14 +4,104 @@
     "step": {
       "user": {
         "title": "Set up K-Weather Living Jisu",
-        "description": "Do you want to set up K-Weather Living Jisu?",
+        "description": "Select the region for K-Weather life weather indices.",
         "data": {
-          "area": "[%key:common::config_flow::data::area%]",
+          "area": "Area"
         }
       }
     },
+    "error": {
+      "cannot_connect": "Failed to connect to K-Weather API.",
+      "ssl_error": "SSL certificate verification failed. If K-Weather's certificate has expired, switch SSL mode to automatic fallback or disable verification in options.",
+      "invalid_area": "Unsupported region selected.",
+      "unknown": "Unexpected error occurred."
+    },
     "abort": {
-      "one_instance_allowed": "Only a single instance is necessary."
+      "already_configured": "This region is already configured.",
+      "single_instance_allowed": "Only a single instance is necessary."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "K-Weather options",
+        "description": "Configure the region and update interval.",
+        "data": {
+          "area": "Area",
+          "update_interval": "Update interval",
+          "state_mode": "Sensor state display",
+          "ssl_mode": "SSL verification mode"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to K-Weather API.",
+      "ssl_error": "SSL certificate verification failed. If K-Weather's certificate has expired, switch SSL mode to automatic fallback or disable verification in options.",
+      "invalid_area": "Unsupported region selected.",
+      "unknown": "Unexpected error occurred."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "picnic": {
+        "name": "Picnic index"
+      },
+      "laundry": {
+        "name": "Laundry index"
+      },
+      "car_wash": {
+        "name": "Car wash index"
+      },
+      "fire": {
+        "name": "Fire danger index"
+      },
+      "fitness": {
+        "name": "Fitness index"
+      },
+      "pollution": {
+        "name": "Pollution index"
+      },
+      "spoilage": {
+        "name": "Spoilage index"
+      },
+      "uv": {
+        "name": "UV index"
+      },
+      "cooling": {
+        "name": "Cooling index"
+      },
+      "heating": {
+        "name": "Heating index"
+      },
+      "discomfort": {
+        "name": "Discomfort index"
+      },
+      "flu": {
+        "name": "Flu risk index"
+      },
+      "last_update": {
+        "name": "Last updated"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "Refresh"
+      }
+    }
+  },
+  "selector": {
+    "state_mode": {
+      "options": {
+        "factor": "Factor (Index)",
+        "description": "Description (Summary)"
+      }
+    },
+    "ssl_mode": {
+      "options": {
+        "fallback": "Automatic fallback on certificate error (Recommended)",
+        "strict": "Strict verification",
+        "ignore": "Disable verification"
+      }
     }
   }
 }

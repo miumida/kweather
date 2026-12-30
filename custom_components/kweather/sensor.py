@@ -1,182 +1,235 @@
-"""Support for K-Weather Living Jisu Sensors."""
-import logging
-import requests
-import voluptuous as vol
-import async_timeout
+"""Sensor platform for the K-Weather integration."""
+from __future__ import annotations
 
-import homeassistant.helpers.config_validation as cv
-
-from datetime import timedelta
+from dataclasses import dataclass
 from datetime import datetime
-from homeassistant.components.sensor import PLATFORM_SCHEMA
-from homeassistant.const import (CONF_NAME, CONF_MONITORED_CONDITIONS)
-from homeassistant.exceptions import ConfigEntryAuthFailed
-from homeassistant.helpers.entity import Entity
-from homeassistant.components.sensor import SensorEntity
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
-from homeassistant.helpers.update_coordinator import DataUpdateCoordinator
-from homeassistant.helpers.update_coordinator import UpdateFailed
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
-from homeassistant.util import Throttle
+from typing import Any, Final
 
-from .const import DOMAIN, MODEL, MANUFAC, SW_VERSION, BASE_URL, _AREA_CD, CONF_AREA, _ITEMS, _ATTR
+from homeassistant.components.sensor import (
+    SensorDeviceClass,
+    SensorEntity,
+    SensorEntityDescription,
+    SensorStateClass,
+)
+from homeassistant.const import EntityCategory, Platform
+from homeassistant.core import HomeAssistant
+from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-_LOGGER = logging.getLogger(__name__)
+from .client import KWeatherIndexItem
+from .const import (
+    ATTR_DESCRIPTION,
+    ATTR_FACTOR,
+    ATTR_NAME,
+    ATTR_SYNCDATE,
+    ITEM_LOCAL_NAMES,
+    LAST_UPDATE_ENTITY_KEY,
+    STATE_MODE_DESCRIPTION,
+    STATE_MODE_FACTOR,
+)
+from .coordinator import KWeatherConfigEntry, KWeatherDataUpdateCoordinator
+from .entity import KWeatherEntity
 
-SCAN_INTERVAL = timedelta(seconds=7200)
 
-PLATFORM_SCHEMA = PLATFORM_SCHEMA.extend({
-    vol.Required(CONF_AREA): cv.string,
-    vol.Optional(CONF_MONITORED_CONDITIONS):
-        vol.All(cv.ensure_list, [vol.In(_ITEMS)]),
-})
+@dataclass(frozen=True, kw_only=True)
+class KWeatherSensorEntityDescription(SensorEntityDescription):
+    """Describe a K-Weather life index sensor."""
 
-async def async_setup_entry(hass, config_entry, async_add_devices):
-    """Add a entity from a config_entry."""
-    area = config_entry.data[CONF_AREA]
+    api_key: str
 
-    sensors = []
 
-    api = KWeatherAPI(area, hass)
+SENSOR_DESCRIPTIONS: Final[tuple[KWeatherSensorEntityDescription, ...]] = (
+    KWeatherSensorEntityDescription(
+        key="picnic",
+        translation_key="picnic",
+        api_key="picnic",
+    ),
+    KWeatherSensorEntityDescription(
+        key="laundry",
+        translation_key="laundry",
+        api_key="lundary",
+    ),
+    KWeatherSensorEntityDescription(
+        key="car_wash",
+        translation_key="car_wash",
+        api_key="carWash",
+    ),
+    KWeatherSensorEntityDescription(
+        key="fire",
+        translation_key="fire",
+        api_key="fire",
+    ),
+    KWeatherSensorEntityDescription(
+        key="fitness",
+        translation_key="fitness",
+        api_key="fitness",
+    ),
+    KWeatherSensorEntityDescription(
+        key="pollution",
+        translation_key="pollution",
+        api_key="pollution",
+    ),
+    KWeatherSensorEntityDescription(
+        key="spoilage",
+        translation_key="spoilage",
+        api_key="spoilage",
+    ),
+    KWeatherSensorEntityDescription(
+        key="uv",
+        translation_key="uv",
+        api_key="uv",
+    ),
+    KWeatherSensorEntityDescription(
+        key="cooling",
+        translation_key="cooling",
+        api_key="cold",
+    ),
+    KWeatherSensorEntityDescription(
+        key="heating",
+        translation_key="heating",
+        api_key="heat",
+    ),
+    KWeatherSensorEntityDescription(
+        key="discomfort",
+        translation_key="discomfort",
+        api_key="discomfort",
+    ),
+    KWeatherSensorEntityDescription(
+        key="flu",
+        translation_key="flu",
+        api_key="influ",
+    ),
+)
 
-    async def async_update_life_weather():
-        try:
-            # handled by the data update coordinator.
-            await api.async_update()
+LAST_UPDATE_SENSOR_DESCRIPTION: Final = SensorEntityDescription(
+    key=LAST_UPDATE_ENTITY_KEY,
+    translation_key=LAST_UPDATE_ENTITY_KEY,
+    device_class=SensorDeviceClass.TIMESTAMP,
+    entity_category=EntityCategory.DIAGNOSTIC,
+)
 
-            data = api.result
 
-            rtn = {}
-
-            for key in data:
-                rtn[key] = data[key]
-
-            #_LOGGER.error(f"[{DOMAIN}] async_update_life_weather() Error, %s", rtn )
-
-            dt = datetime.now()
-            syncdate = dt.strftime("%Y-%m-%d %H:%M:%S")
-            rtn['syncdate'] = syncdate
-
-            return rtn
-        except Exception as err:
-            raise UpdateFailed(f"[{DOMAIN}] Error communicating with API: {err}")
-
-    coordinator = DataUpdateCoordinator(
-        hass,
-        _LOGGER,
-        # Name of the data. For logging purposes.
-        name="kweather",
-        update_method=async_update_life_weather,
-        # Polling interval. Will only be polled if there are subscribers.
-        update_interval=timedelta( seconds=3600 ),
+async def async_setup_entry(
+    hass: HomeAssistant,
+    entry: KWeatherConfigEntry,
+    async_add_entities: AddEntitiesCallback,
+) -> None:
+    """Set up K-Weather sensor entities from a config entry."""
+    coordinator = entry.runtime_data
+    entities: list[SensorEntity] = [
+        KWeatherSensor(coordinator, entry, description)
+        for description in SENSOR_DESCRIPTIONS
+    ]
+    entities.append(
+        KWeatherLastUpdateSensor(coordinator, entry, LAST_UPDATE_SENSOR_DESCRIPTION)
     )
-
-    await coordinator.async_config_entry_first_refresh()
-
-    for key in _ITEMS:
-       sensors += [ kweatherSensor(coordinator, key) ]
-
-    async_add_devices(sensors, True)
+    async_add_entities(entities)
 
 
-class KWeatherAPI:
-    """KWeather API."""
+class KWeatherSensor(KWeatherEntity, SensorEntity):
+    """Representation of a K-Weather life weather index sensor."""
 
-    def __init__(self, area, hass):
-        """Initialize the KWeather API.."""
-        self._hass  = hass
-        self.area   = area
-        self.result = {}
+    entity_description: KWeatherSensorEntityDescription
 
-    async def async_update(self):
-        """Update function for updating api information."""
-        try:
-            session = async_get_clientsession(self._hass, verify_ssl=False)
-
-            url = BASE_URL.format(_AREA_CD[self.area])
-
-            response = await session.get(url, timeout=30)
-            response.raise_for_status()
-
-            self.result = await response.json()
-            #_LOGGER.error(f"[{DOMAIN}] %s", self.result)
-
-        except Exception as ex:
-            _LOGGER.error(f'[{DOMAIN}]Failed to update KWeather API status Error: %s', ex)
-            raise
-
-
-class kweatherSensor(CoordinatorEntity, SensorEntity):
-
-    def __init__(self, coordinator, id):
-        """Pass coordinator to CoordinatorEntity."""
-        super().__init__(coordinator)
-
-        dt = datetime.now()
-        self._id = id
-        self._name = None
-        self._syncdate = dt.strftime("%Y-%m-%d %H:%M:%S")
-
+    def __init__(
+        self,
+        coordinator: KWeatherDataUpdateCoordinator,
+        entry: KWeatherConfigEntry,
+        description: KWeatherSensorEntityDescription,
+    ) -> None:
+        """Initialize the K-Weather sensor."""
+        super().__init__(
+            coordinator,
+            entry,
+            platform=Platform.SENSOR,
+            entity_key=description.key,
+        )
+        self.entity_description = description
+        # Preserve legacy unique_id format so existing entity registries stay intact.
+        self._attr_unique_id = f"sensor.kweather_{description.api_key.lower()}"
+        self._state_mode = coordinator.state_mode
+        # Avoid MEASUREMENT state_class when emitting string descriptions (HA raises ValueError).
+        self._attr_state_class = (
+            SensorStateClass.MEASUREMENT
+            if self._state_mode == STATE_MODE_FACTOR
+            else None
+        )
 
     @property
-    def unique_id(self):
-        """Return the entity ID."""
-        return 'sensor.kweather_{}'.format(self._id.lower())
-
-
-    @property
-    def name(self):
-        """Return the name of the sensor, if any."""
-        if self._name is None:
-            self._name = "{}지수".format(_ITEMS[self._id][0])
-            return 'kweather_{}'.format(self._id.lower())
-        else:
-            return self._name
+    def _current_item(self) -> KWeatherIndexItem | None:
+        """Return the latest parsed item for this sensor."""
+        if self.coordinator.data is None:
+            return None
+        return self.coordinator.data.items.get(self.entity_description.api_key)
 
     @property
-    def icon(self):
-        """Icon to use in the frontend, if any."""
-        return _ITEMS[self._id][1]
+    def native_value(self) -> int | str | None:
+        """Return the numeric factor or description text based on options."""
+        item = self._current_item
+        if item is None:
+            return None
+        if self._state_mode == STATE_MODE_DESCRIPTION:
+            return None if item.description == "-" else item.description
+        return item.factor_value
 
     @property
-    def state(self):
-        return str(self.coordinator.data.get("{}{}".format(self._id, "Factor"), '-'))
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return backward-compatible state attributes."""
+        data = self.coordinator.data
+        item = self._current_item
+        api_key = self.entity_description.api_key
+        syncdate = data.syncdate if data and data.syncdate else "-"
 
-    @property
-    def unit_of_measurement(self):
-        """Return the unit of measurement of this sensor."""
-        return ""
+        if item is None:
+            return {
+                ATTR_NAME: ITEM_LOCAL_NAMES[api_key],
+                ATTR_FACTOR: "-",
+                ATTR_DESCRIPTION: "-",
+                ATTR_SYNCDATE: syncdate,
+            }
 
-
-    async def async_update(self):
-        """Get the latest state of the sensor."""
-        if self.coordinator is None:
-            return
-
-        dt = datetime.now()
-        self._syncdate = dt.strftime("%Y-%m-%d %H:%M:%S")
-
-
-    @property
-    def extra_state_attributes(self):
-        """Attributes."""
-
-        attr = {}
-
-        for key in _ATTR:
-            attr[key] = self.coordinator.data.get("{}{}".format(self._id, key), '-')
-
-        attr["syncdate"] = self.coordinator.data.get("syncdate", '-')
-
-        return attr
-
-    @property
-    def device_info(self):
-        """Return information about the device."""
         return {
-            "identifiers": {(DOMAIN,)},
-            "name": 'K-Weather 생활지수',
-            "sw_version": SW_VERSION,
-            "manufacturer": MANUFAC,
-            "model": MODEL,
+            ATTR_NAME: item.name,
+            ATTR_FACTOR: item.factor_raw,
+            ATTR_DESCRIPTION: item.description,
+            ATTR_SYNCDATE: syncdate,
+        }
+
+
+class KWeatherLastUpdateSensor(KWeatherEntity, SensorEntity):
+    """Diagnostic sensor reporting the last successful K-Weather update time."""
+
+    def __init__(
+        self,
+        coordinator: KWeatherDataUpdateCoordinator,
+        entry: KWeatherConfigEntry,
+        description: SensorEntityDescription,
+    ) -> None:
+        """Initialize the K-Weather last update sensor."""
+        super().__init__(
+            coordinator,
+            entry,
+            platform=Platform.SENSOR,
+            entity_key=description.key,
+        )
+        self.entity_description = description
+        self._attr_unique_id = f"{entry.entry_id}_{description.key}"
+
+    @property
+    def native_value(self) -> datetime | None:
+        """Return the timezone-aware timestamp of the last successful update."""
+        if self.coordinator.data is None:
+            return None
+        return self.coordinator.data.last_updated
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any]:
+        """Return metadata associated with the last successful update."""
+        data = self.coordinator.data
+        if data is None:
+            return {}
+        return {
+            "area_code": data.area_code,
+            "area_name": data.area_name,
+            "forecast_date": data.forecast_date,
+            "syncdate": data.syncdate or "-",
         }

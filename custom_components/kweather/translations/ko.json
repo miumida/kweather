@@ -1,17 +1,107 @@
 {
-    "config": {
-        "abort": {
-            "single_instance_allowed": "\uD558\uB098\uC758 K-Weather \uC0DD\uD65C\uC9C0\uC218\uB9CC \uAD6C\uC131\uD560 \uC218 \uC788\uC2B5\uB2C8\uB2E4."
-        },
-        "step": {
-            "user": {
-                "description": "K-Weather \uC0DD\uD65C\uC9C0\uC218 \uCD94\uAC00\uD558\uAE30 \uC704\uD55C \uC124\uC815\uAC12\uC744 \uC785\uB825\uD558\uC138\uC694.",
-                "title": "K-Weather \uC0DD\uD65C\uC9C0\uC218 \uc124\uc815\ud558\uae30",
-                "data": {
-                    "area": "\uC9C0\uC5ED\uCF54\uB4DC"
-                }
-            }
+  "title": "케이웨더 생활지수",
+  "config": {
+    "step": {
+      "user": {
+        "title": "케이웨더 생활지수 설정하기",
+        "description": "케이웨더 생활지수 추가하기 위한 설정값을 입력하세요.",
+        "data": {
+          "area": "지역코드"
         }
+      }
     },
-    "title": "K-Weather \uC0DD\uD65C\uC9C0\uC218"
+    "error": {
+      "cannot_connect": "케이웨더 API에 연결할 수 없습니다.",
+      "ssl_error": "SSL 인증서 검증에 실패했습니다. 케이웨더 서버 인증서가 만료된 경우 옵션에서 SSL 모드를 '인증서 오류 시 자동 우회' 또는 '검증 안 함'으로 변경하세요.",
+      "invalid_area": "지원하지 않는 지역코드입니다.",
+      "unknown": "알 수 없는 오류가 발생했습니다."
+    },
+    "abort": {
+      "already_configured": "이미 설정된 지역입니다.",
+      "single_instance_allowed": "하나의 케이웨더 생활지수만 구성할 수 있습니다."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "케이웨더 옵션 설정",
+        "description": "지역코드와 갱신 주기를 설정하세요.",
+        "data": {
+          "area": "지역코드",
+          "update_interval": "갱신 주기",
+          "state_mode": "센서 상태 표시 항목",
+          "ssl_mode": "SSL 인증서 검증 모드"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "케이웨더 API에 연결할 수 없습니다.",
+      "ssl_error": "SSL 인증서 검증에 실패했습니다. 케이웨더 서버 인증서가 만료된 경우 옵션에서 SSL 모드를 '인증서 오류 시 자동 우회' 또는 '검증 안 함'으로 변경하세요.",
+      "invalid_area": "지원하지 않는 지역코드입니다.",
+      "unknown": "알 수 없는 오류가 발생했습니다."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "picnic": {
+        "name": "나들이 지수"
+      },
+      "laundry": {
+        "name": "빨래 지수"
+      },
+      "car_wash": {
+        "name": "세차 지수"
+      },
+      "fire": {
+        "name": "불조심 지수"
+      },
+      "fitness": {
+        "name": "운동 지수"
+      },
+      "pollution": {
+        "name": "공해 지수"
+      },
+      "spoilage": {
+        "name": "부패 지수"
+      },
+      "uv": {
+        "name": "자외선 지수"
+      },
+      "cooling": {
+        "name": "냉방 지수"
+      },
+      "heating": {
+        "name": "난방 지수"
+      },
+      "discomfort": {
+        "name": "불쾌 지수"
+      },
+      "flu": {
+        "name": "감기 지수"
+      },
+      "last_update": {
+        "name": "최종 갱신시간"
+      }
+    },
+    "button": {
+      "refresh": {
+        "name": "새로고침"
+      }
+    }
+  },
+  "selector": {
+    "state_mode": {
+      "options": {
+        "factor": "Factor (지수)",
+        "description": "Description (설명)"
+      }
+    },
+    "ssl_mode": {
+      "options": {
+        "fallback": "인증서 오류 시 자동 우회 (권장)",
+        "strict": "항상 엄격 검증",
+        "ignore": "검증 안 함"
+      }
+    }
+  }
 }

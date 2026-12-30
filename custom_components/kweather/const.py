@@ -1,45 +1,106 @@
-"""kweather constants."""
-DOMAIN   = "kweather"
-PLATFORM = [ "sensor" ]
+"""Constants for the K-Weather integration."""
+from __future__ import annotations
 
-SW_VERSION = "1.3.4"
-MODEL   = "K-Weather 생활지수"
-MANUFAC = "Kweather"
+from typing import Final
 
-BASE_URL = "https://weather.kweather.co.kr/weather/life_weather/get_life_factor_list/{}"
+from homeassistant.const import Platform
 
-_AREA_CD = {
-    '01' : '11B00000', #서울/경기
-    '02' : '11D10000', #강원영서
-    '03' : '11D20000', #강원영동
-    '04' : '11C10000', #충청북도
-    '05' : '11C20000', #충청남도
-    '06' : '11H10000', #경상북도
-    '07' : '11H20000', #경상남도
-    '08' : '11F10000', #전라북도
-    '09' : '11F20000', #전라남도
-    '10' : '11G00000', #제주도
+from .client import (
+    API_BASE_URL,
+    AREA_CODES,
+    AREA_NAMES,
+    DEFAULT_REQUEST_TIMEOUT,
+    DEFAULT_SSL_MODE,
+    ITEM_LOCAL_NAMES,
+    SSL_MODES,
+    SSL_MODE_FALLBACK,
+    SSL_MODE_IGNORE,
+    SSL_MODE_STRICT,
+)
+
+DOMAIN: Final = "kweather"
+PLATFORMS: Final[list[Platform]] = [Platform.SENSOR, Platform.BUTTON]
+
+MANUFACTURER: Final = "Kweather"
+MODEL: Final = "케이웨더 생활지수"
+DEVICE_NAME: Final = "케이웨더 생활지수"
+CONFIGURATION_URL: Final = "https://weather.kweather.co.kr/weather/life_weather"
+
+CONF_AREA: Final = "area"
+CONF_SSL_MODE: Final = "ssl_mode"
+CONF_UPDATE_INTERVAL: Final = "update_interval"
+CONF_STATE_MODE: Final = "state_mode"
+
+DEFAULT_AREA: Final = "01"
+DEFAULT_UPDATE_INTERVAL: Final = 60  # minutes
+MIN_UPDATE_INTERVAL: Final = 10  # minutes
+MAX_UPDATE_INTERVAL: Final = 1440  # minutes
+
+STATE_MODE_FACTOR: Final = "factor"
+STATE_MODE_DESCRIPTION: Final = "description"
+DEFAULT_STATE_MODE: Final = STATE_MODE_FACTOR
+STATE_MODES: Final[tuple[str, ...]] = (
+    STATE_MODE_FACTOR,
+    STATE_MODE_DESCRIPTION,
+)
+
+# Sensor attribute keys (legacy description typo fixed).
+ATTR_NAME: Final = "Name"
+ATTR_FACTOR: Final = "Factor"
+ATTR_DESCRIPTION: Final = "Description"
+ATTR_SYNCDATE: Final = "syncdate"
+
+ITEM_ENTITY_KEYS: Final[dict[str, str]] = {
+    "picnic": "picnic",
+    "lundary": "laundry",
+    "carWash": "car_wash",
+    "fire": "fire",
+    "fitness": "fitness",
+    "pollution": "pollution",
+    "spoilage": "spoilage",
+    "uv": "uv",
+    "cold": "cooling",
+    "heat": "heating",
+    "discomfort": "discomfort",
+    "influ": "flu",
 }
+LAST_UPDATE_ENTITY_KEY: Final = "last_update"
+REFRESH_BUTTON_ENTITY_KEY: Final = "refresh"
 
-CONF_AREA = 'area'
-
-_ITEMS  = {
-    "picnic"     : ["나들이", "mdi:island"],
-    "lundary"    : ["빨래",   "mdi:tumble-dryer"],
-    "carWash"    : ["세차",   "mdi:car-wash"],
-    "fire"       : ["불조심", "mdi:fire"],
-    "fitness"    : ["운동",   "mdi:weight-lifter"],
-    "pollution"  : ["공해",   "mdi:blur"],
-    "spoilage"   : ["부패",   "mdi:virus"],
-    "uv"         : ["자외선", "mdi:weather-sunny-alert"],
-    "cold"       : ["냉방",   "mdi:air-filter"],
-    "heat"       : ["난방",   "mdi:hot-tub"],
-    "discomfort" : ["불쾌",   "mdi:emoticon-confused-outline"],
-    "influ"      : ["감기",   "mdi:emoticon-sick-outline"],
-}
-
-_ATTR = {
-    "Name",
-    "Factor",
-    "Discription",
-}
+__all__ = [
+    "API_BASE_URL",
+    "AREA_CODES",
+    "AREA_NAMES",
+    "ATTR_DESCRIPTION",
+    "ATTR_FACTOR",
+    "ATTR_NAME",
+    "ATTR_SYNCDATE",
+    "CONF_AREA",
+    "CONF_SSL_MODE",
+    "CONF_STATE_MODE",
+    "CONF_UPDATE_INTERVAL",
+    "CONFIGURATION_URL",
+    "DEFAULT_AREA",
+    "DEFAULT_REQUEST_TIMEOUT",
+    "DEFAULT_SSL_MODE",
+    "DEFAULT_STATE_MODE",
+    "DEFAULT_UPDATE_INTERVAL",
+    "DEVICE_NAME",
+    "DOMAIN",
+    "ITEM_ENTITY_KEYS",
+    "ITEM_LOCAL_NAMES",
+    "LAST_UPDATE_ENTITY_KEY",
+    "MANUFACTURER",
+    "MAX_UPDATE_INTERVAL",
+    "MIN_UPDATE_INTERVAL",
+    "MODEL",
+    "PLATFORMS",
+    "REFRESH_BUTTON_ENTITY_KEY",
+    "SSL_MODES",
+    "SSL_MODE_FALLBACK",
+    "SSL_MODE_IGNORE",
+    "SSL_MODE_STRICT",
+    "STATE_MODES",
+    "STATE_MODE_DESCRIPTION",
+    "STATE_MODE_FACTOR",
+]
