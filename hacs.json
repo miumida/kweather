@@ -1,6 +1,5 @@
 {
-  "name": "[KR] K-Weather 생활지수",
-  "country": "KR",
-  "domains": ["sensor"],  
-  "render_readme": true
+  "name": "케이웨더 생활지수",
+  "render_readme": true,
+  "homeassistant": "2024.12.0"
 }
