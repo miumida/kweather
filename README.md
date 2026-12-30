@@ -1,36 +1,24 @@
-# 케이웨더 생활지수
+# 케이웨더 생활지수 for Home Assistant
 
-![HAKC)][hakc-shield]
-![Version v1.3.4][version-shield]
+![HACS](https://img.shields.io/badge/HACS-CUSTOM-blue.svg)
+[![Latest release](https://img.shields.io/github/release/miumida/kweather.svg)](https://github.com/miumida/kweather/releases)
+[![GitHub stars](https://img.shields.io/github/stars/miumida/kweather.svg?style=flat&label=stars)](https://github.com/miumida/kweather/stargazers)
+[![Downloads](https://img.shields.io/github/downloads/miumida/kweather/total.svg)](https://github.com/miumida/kweather/releases)
 
-케이웨더 생활지수(K-Weather Living Jisu) Sensor 입니다.<br>
-- 검은별31님께서 쓰셨던 카페글(<https://cafe.naver.com/koreassistant/809>)을 보고 센서로 만들어 봤습니다.
-- 케이웨더 생활지수에서 제공되는 나들이, 빨래, 세차, 불조심, 운동, 공해, 부패, 자외선, 난방, 감기, 냉방, 불쾌지수를 센서를 생성합니다.
+Home Assistant용 케이웨더 생활지수 커스텀 통합 구성요소입니다.<br>
+케이웨더 생활지수 페이지의 권역별 12종 생활지수를 주기적으로 가져와 센서로 제공합니다.<br>
+오래전에 검은별31님께서 쓰셨던 카페글(<https://cafe.naver.com/koreassistant/809>)에서부터 시작되었습니다.<br>
+케이웨더 생활지수에서 제공되는 나들이, 빨래, 세차, 불조심, 운동, 공해, 부패, 자외선, 난방, 감기, 냉방, 불쾌지수를 센서로 생성합니다.<br>
 
-![screenshot_1](https://github.com/miumida/kweather/blob/master/img/Screenshot_1.png?raw=true)<br>
-![screenshot_2](https://github.com/miumida/kweather/blob/master/img/Screenshot_2.png?raw=true)<br>
 
-통합구성요소 적용<br>
-![integrations_01](https://github.com/miumida/kweather/blob/master/img/integrations_01.png?raw=true)<br>
-![integrations_02](https://github.com/miumida/kweather/blob/master/img/integrations_02.png?raw=true)<br>
-<br><br>
 ## Version history
 | Version | Date        | 내용            |
 | :-----: | :---------: | ------------- |
 | v1.0.0    | 2020.03.03  | First version  |
-| v1.0.1    | 2020.03.04  | 공해지수 MDI 아이콘 변경  |
-| v1.0.2    | 2020.09.21  | 불쾌지수 MDI 아이콘 변경  |
 | v1.1.0    | 2020.10.28  | 통합구성요소 적용  |
-| v1.1.1    | 2020.11.10  | 통합구성요소 기기증가 오류 수정   |
-| v1.1.2    | 2020.11.26  | 통합구성요소 문구 수정   |
-| v1.1.3    | 2020.12.14  | 버전체계 변경에 따른 수정   |
-| v1.1.4    | 2021.03.05  | manifest.json 파일 version 정보 추가  |
 | v1.2.0    | 2021.04.08  | 통합구성요소 로직 수정 |
-| v1.2.1    | 2021.12.15  | Fixed bug |
 | v1.3.0    | 2022.09.24  | Renewal |
-| v1.3.1    | 2023.07.20  | DeviceEntryType -> entry_type |
-| v1.3.2    | 2023.07.29  | DeviceEntryType 원복 |
-| v1.3.4.   | 2025.06.17  | Fixed bug |
+| v1.4.1    | 2026.12.31  | Renewal |
 
 <br><br>
 ## Installation
@@ -97,11 +85,7 @@
 [1] 검은별31님의 우리나라 환경에 맞는 세차센서 사용하기(<https://cafe.naver.com/koreassistant/809>)<br>
 [2] 케이웨더 날씨와 미세먼지(<https://weather.kweather.co.kr/weather/life_weather>)<br>
 
-<br>
-
 #### Thanks your support!
 <a href="https://www.buymeacoffee.com/miumida" target="_blank"><img src="https://www.buymeacoffee.com/assets/img/custom_images/white_img.png" alt="Buy Me A Coffee"></a>
 
-
-[version-shield]: https://img.shields.io/badge/version-v1.3.4-orange.svg
-[hakc-shield]: https://img.shields.io/badge/HAKC-Enjoy-blue.svg
+[hacs-shield]: https://img.shields.io/badge/HACS-CUSTOM-blue.svg
