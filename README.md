@@ -1,4 +1,4 @@
-# 케이웨더 생활지수 Sensor
+# 케이웨더 생활지수
 
 ![HAKC)][hakc-shield]
 ![Version v1.3.4][version-shield]
@@ -95,7 +95,7 @@
 <br><br>
 ## 참조 링크
 [1] 검은별31님의 우리나라 환경에 맞는 세차센서 사용하기(<https://cafe.naver.com/koreassistant/809>)<br>
-[2] 케이웨더 생활지수(<https://www.kweather.co.kr/forecast/forecast_living_jisu.html>)
+[2] 케이웨더 날씨와 미세먼지(<https://weather.kweather.co.kr/weather/life_weather>)<br>
 
 <br>
 
